@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CRESTAFLAME STORE — Crystal Coins</title>
+  <title>CRESTAFLAME STORE — Official Checkout</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
@@ -75,6 +75,20 @@
       width: 100%; max-width: 380px; background: #131927; border: 1px solid #242f47;
       border-radius: 18px; padding: 20px; text-align: center;
     }
+    /* Custom Professional Inline Banner */
+    .notice-banner {
+      display: none; padding: 10px 12px; border-radius: 10px; font-size: 12px;
+      font-weight: 600; margin-bottom: 12px; text-align: left; align-items: flex-start; gap: 8px;
+      line-height: 1.4;
+    }
+    .notice-error {
+      display: flex; background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5;
+    }
+    .notice-success {
+      display: flex; background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45); color: #6ee7b7;
+    }
   </style>
 </head>
 <body>
@@ -85,10 +99,13 @@
         <div class="logo-box"><i class="fa-solid fa-fire-flame-curved"></i></div>
         <div>
           <div style="font-size:16px; font-weight:800; color:#fff;">CRESTAFLAME STORE</div>
-          <div style="font-size:11px; color:#34d399;"><i class="fa-solid fa-shield-halved"></i> Server-Verified Checkout</div>
+          <div style="font-size:11px; color:#34d399;"><i class="fa-solid fa-shield-halved"></i> Official Payment Gateway</div>
         </div>
       </div>
     </div>
+
+    <!-- Custom Main Notice Banner (Replaces Browser Alert) -->
+    <div id="mainNotice" class="notice-banner"></div>
 
     <div class="nav-grid">
       <button id="tabBuy" class="nav-btn active" onclick="switchTab('buy')">
@@ -107,9 +124,6 @@
   </div>
 
   <script>
-    // ========================================================
-    // SERVER API URL
-    // ========================================================
     var API_URL = "http://127.0.0.1:8000/server.php";
 
     var CURRENCIES = [
@@ -137,12 +151,26 @@
 
     try { orders = JSON.parse(localStorage.getItem("cf_store_orders") || "[]"); } catch (e) {}
 
+    function showNotice(targetId, type, msg) {
+      var el = document.getElementById(targetId);
+      if (!el) return;
+      var icon = type === "error" ? "fa-circle-exclamation" : "fa-circle-check";
+      el.className = "notice-banner " + (type === "error" ? "notice-error" : "notice-success");
+      el.innerHTML = '<i class="fa-solid ' + icon + '" style="margin-top:2px;"></i><span>' + msg + '</span>';
+    }
+
+    function clearNotice(targetId) {
+      var el = document.getElementById(targetId);
+      if (el) { el.className = "notice-banner"; el.innerHTML = ""; }
+    }
+
     function fmtPrice(inrVal) {
       var val = (inrVal * selectedCurr.rate).toFixed(selectedCurr.code === "INR" ? 0 : 2);
       return selectedCurr.symbol + val;
     }
 
     function switchTab(tab) {
+      clearNotice("mainNotice");
       document.getElementById("tabBuy").className = "nav-btn" + (tab === "buy" ? " active" : "");
       document.getElementById("tabHistory").className = "nav-btn" + (tab === "history" ? " active" : "");
       if (tab === "buy") renderBuyView();
@@ -190,10 +218,10 @@
           '<input id="inpUser" type="text" class="inp" placeholder="' + userPlaceholder + '" />' +
           '<input id="inpPass" type="password" class="inp" placeholder="In-Game AuthMe Password" />' +
           '<div style="font-size:11px; color:#94a3b8; margin-bottom:12px;">' +
-            '<i class="fa-solid fa-lock"></i> Payment ke baad asli Bank UTR / TxID verify hone par hi coins milenge.' +
+            '<i class="fa-solid fa-lock"></i> Coins are credited automatically once your payment UTR/TxID is verified.' +
           '</div>' +
           '<button type="button" id="payStartBtn" class="primary-btn" onclick="startCheckout()">' +
-            '<i class="fa-solid fa-qrcode"></i> Proceed to Pay — ' + fmtPrice(selectedPlan.inr) +
+            '<i class="fa-solid fa-shield-halved"></i> Proceed to Pay — ' + fmtPrice(selectedPlan.inr) +
           '</button>' +
         '</div>';
     }
@@ -213,31 +241,24 @@
       renderBuyView();
     }
 
-    // Check user internet vs server offline error cleanly
-    function handleNetworkOrServerError() {
-      if (!navigator.onLine) {
-        alert("Conection error:- please try again");
-      } else {
-        alert("Server canection error:- server off");
-      }
-    }
-
     function startCheckout() {
+      clearNotice("mainNotice");
+
       if (!navigator.onLine) {
-        alert("Conection error:- please try again");
+        showNotice("mainNotice", "error", "Conection error:- please try again");
         return;
       }
 
       var u = document.getElementById("inpUser").value.trim();
       var p = document.getElementById("inpPass").value.trim();
       if (!u || !p) {
-        alert("Payment se pehle apna In-Game Username aur AuthMe Password dono bharo!");
+        showNotice("mainNotice", "error", "Please enter both your In-Game Username and AuthMe Password.");
         return;
       }
 
       var btn = document.getElementById("payStartBtn");
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Connecting to Server...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Initializing Secure Session...';
 
       fetch(API_URL, {
         method: "POST",
@@ -257,18 +278,22 @@
       })
       .then(function(res) {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-qrcode"></i> Proceed to Pay — ' + fmtPrice(selectedPlan.inr);
+        btn.innerHTML = '<i class="fa-solid fa-shield-halved"></i> Proceed to Pay — ' + fmtPrice(selectedPlan.inr);
 
         if (res.status !== "success") {
-          alert(res.message);
+          showNotice("mainNotice", "error", res.message);
           return;
         }
         openSecureModal(res, u);
       })
       .catch(function() {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-qrcode"></i> Proceed to Pay — ' + fmtPrice(selectedPlan.inr);
-        handleNetworkOrServerError();
+        btn.innerHTML = '<i class="fa-solid fa-shield-halved"></i> Proceed to Pay — ' + fmtPrice(selectedPlan.inr);
+        if (!navigator.onLine) {
+          showNotice("mainNotice", "error", "Conection error:- please try again");
+        } else {
+          showNotice("mainNotice", "error", "Server canection error:- server off");
+        }
       });
     }
 
@@ -283,7 +308,7 @@
         var qrImg = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=" + encodeURIComponent(data.upi_uri);
         payAreaHtml =
           '<div style="background:#fff; padding:10px; border-radius:14px; display:inline-block; margin-bottom:8px;">' +
-            '<img src="' + qrImg + '" alt="Dynamic UPI QR" style="width:195px; height:195px; display:block;" />' +
+            '<img src="' + qrImg + '" alt="Dynamic UPI QR" style="width:190px; height:190px; display:block;" />' +
           '</div>' +
           '<div style="font-size:11px; color:#cbd5e1; margin-bottom:10px;">Scan with <b>PhonePe / GPay / Paytm</b> (Valid 5 Mins)</div>' +
           '<div style="display:flex; gap:6px; margin-bottom:12px;">' +
@@ -295,28 +320,32 @@
         payAreaHtml =
           '<div style="background:#0b0f19; border:1px dashed #334155; border-radius:12px; padding:12px; margin-bottom:12px; font-size:12px; color:#cbd5e1;">' +
             'International Checkout (' + data.currency + ')<br>' +
-            '<span style="color:#94a3b8; font-size:11px;">Pay exact ' + displayAmt + ' and enter your Transaction / Receipt ID below.</span>' +
+            '<span style="color:#94a3b8; font-size:11px;">Complete your ' + displayAmt + ' payment and enter the Transaction Reference ID below.</span>' +
           '</div>';
       }
 
-      var inputPlaceholder = isInr ? "Enter 12-Digit Bank UTR Number ONLY" : "Enter International Transaction / TxID";
+      var inputPlaceholder = isInr ? "Enter 12-Digit UPI UTR Reference" : "Enter Transaction / Receipt ID";
       var inputModeAttr    = isInr ? 'inputmode="numeric" maxlength="12"' : 'maxlength="40"';
 
       document.getElementById("modalContent").innerHTML =
         '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
-          '<span style="font-size:11px; color:#38bdf8; font-weight:700;"><i class="fa-solid fa-shield-halved"></i> SERVER VERIFIED CHECKOUT</span>' +
+          '<span style="font-size:11px; color:#38bdf8; font-weight:700;"><i class="fa-solid fa-shield-halved"></i> SECURE CHECKOUT</span>' +
           '<span id="qrTimer" style="background:rgba(239,68,68,0.18); border:1px solid #ef4444; color:#f87171; padding:3px 9px; border-radius:99px; font-size:12px; font-weight:800;">05:00</span>' +
         '</div>' +
+
+        '<!-- Custom Modal Inline Notice -->' +
+        '<div id="modalNotice" class="notice-banner"></div>' +
+
         '<div style="background:#0b0f19; border:1px solid #1e293b; border-radius:12px; padding:10px; margin-bottom:12px;">' +
-          '<div style="font-size:12px; color:#94a3b8;">' + data.plan_label + ' • Ref: <b>' + data.order_ref + '</b></div>' +
+          '<div style="font-size:12px; color:#94a3b8;">' + data.plan_label + ' • Order: <b>' + data.order_ref + '</b></div>' +
           '<div style="font-size:25px; font-weight:800; color:#34d399; margin-top:2px;">' + displayAmt + '</div>' +
         '</div>' +
         '<div id="qrWrap">' + payAreaHtml + '</div>' +
         '<input id="utrInp" type="text" ' + inputModeAttr + ' class="inp" style="background:#0b0f19;" placeholder="' + inputPlaceholder + '" />' +
         '<button type="button" id="confirmOrderBtn" class="primary-btn" style="margin-bottom:8px;" onclick="submitOrder(\'' + data.order_ref + '\', \'' + playerUser + '\', \'' + displayAmt + '\', ' + isInr + ')">' +
-          '<i class="fa-solid fa-lock"></i> Verify Payment on Server' +
+          '<i class="fa-solid fa-lock"></i> Confirm & Verify Payment' +
         '</button>' +
-        '<button type="button" onclick="closeModal()" style="background:transparent; border:none; color:#94a3b8; font-size:13px; cursor:pointer;">Cancel</button>';
+        '<button type="button" onclick="closeModal()" style="background:transparent; border:none; color:#94a3b8; font-size:13px; cursor:pointer;">Cancel Payment</button>';
 
       document.getElementById("payModal").style.display = "flex";
 
@@ -338,7 +367,7 @@
           clearInterval(timerInterval);
           var wrap = document.getElementById("qrWrap");
           if (wrap) {
-            wrap.innerHTML = '<div style="padding:18px; color:#f87171; border:1px solid #ef4444; border-radius:12px; margin-bottom:10px;"><b>Session Expired (5 Mins)!</b><br><span style="font-size:12px;">Naya checkout generate karo.</span></div>';
+            wrap.innerHTML = '<div style="padding:18px; color:#f87171; border:1px solid #ef4444; border-radius:12px; margin-bottom:10px;"><b>Session Expired (05:00)</b><br><span style="font-size:12px;">Please generate a new payment session.</span></div>';
           }
           if (document.getElementById("utrInp")) document.getElementById("utrInp").style.display = "none";
           if (document.getElementById("confirmOrderBtn")) document.getElementById("confirmOrderBtn").style.display = "none";
@@ -352,8 +381,10 @@
     }
 
     function submitOrder(ref, playerUser, amtStr, isInr) {
+      clearNotice("modalNotice");
+
       if (!navigator.onLine) {
-        alert("Conection error:- please try again");
+        showNotice("modalNotice", "error", "Conection error:- please try again");
         return;
       }
 
@@ -361,19 +392,19 @@
 
       if (isInr) {
         if (!/^[0-9]{12}$/.test(utr) || /^(\d)\1{11}$/.test(utr) || utr === "123456789012") {
-          alert("Fake ya copied text allowed nahi hai! Payment ke baad ka asli 12-Digit Bank UTR number dalo.");
+          showNotice("modalNotice", "error", "Invalid UTR Reference. Please enter the 12-digit numeric UTR from your UPI payment receipt.");
           return;
         }
       } else {
         if (!/^[A-Za-z0-9_-]{8,40}$/.test(utr) || utr.indexOf("CF") === 0) {
-          alert("Apne international payment ka valid Transaction ID dalo!");
+          showNotice("modalNotice", "error", "Invalid Transaction ID. Please enter a valid payment reference.");
           return;
         }
       }
 
       var btn = document.getElementById("confirmOrderBtn");
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying with Server...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying Payment...';
 
       fetch(API_URL, {
         method: "POST",
@@ -390,10 +421,10 @@
       })
       .then(function(res) {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-lock"></i> Verify Payment on Server';
+        btn.innerHTML = '<i class="fa-solid fa-lock"></i> Confirm & Verify Payment';
 
         if (res.status !== "success") {
-          alert(res.message);
+          showNotice("modalNotice", "error", res.message);
           return;
         }
 
@@ -404,27 +435,31 @@
           username: playerUser,
           amount: amtStr,
           utr: utr,
-          status: res.verified ? "PAID & VERIFIED BY BANK" : "UNVERIFIED (Checking Payment)",
+          status: res.verified ? "VERIFIED & PAID" : "PENDING BANK VERIFICATION",
           verified: !!res.verified,
           time: new Date().toLocaleString()
         });
         try { localStorage.setItem("cf_store_orders", JSON.stringify(orders)); } catch (e) {}
 
         closeModal();
-        alert(res.message);
         switchTab("history");
+        showNotice("mainNotice", "success", res.message);
       })
       .catch(function() {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-lock"></i> Verify Payment on Server';
-        handleNetworkOrServerError();
+        btn.innerHTML = '<i class="fa-solid fa-lock"></i> Confirm & Verify Payment';
+        if (!navigator.onLine) {
+          showNotice("modalNotice", "error", "Conection error:- please try again");
+        } else {
+          showNotice("modalNotice", "error", "Server canection error:- server off");
+        }
       });
     }
 
     function renderHistoryView() {
       var listHtml = "";
       if (orders.length === 0) {
-        listHtml = '<p style="font-size:13px; color:#64748b; margin:0;">Abhi tak koi order nahi hai.</p>';
+        listHtml = '<p style="font-size:13px; color:#64748b; margin:0;">No orders found.</p>';
       } else {
         listHtml = orders.map(function(o) {
           var badgeCol = o.verified ? "#34d399" : "#fbbf24";
@@ -438,7 +473,7 @@
 
       document.getElementById("mainContent").innerHTML =
         '<div class="section-box" style="margin-bottom:0;">' +
-          '<div class="section-title"><i class="fa-solid fa-receipt"></i> My Order History</div>' +
+          '<div class="section-title"><i class="fa-solid fa-receipt"></i> Order History</div>' +
           listHtml +
         '</div>';
     }
