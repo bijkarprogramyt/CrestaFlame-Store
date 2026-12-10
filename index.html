@@ -108,7 +108,7 @@
 
   <script>
     // ========================================================
-    // SERVER API URL (Apna live HTTPS server.php URL dalo)
+    // SERVER API URL
     // ========================================================
     var API_URL = "http://127.0.0.1:8000/server.php";
 
@@ -190,7 +190,7 @@
           '<input id="inpUser" type="text" class="inp" placeholder="' + userPlaceholder + '" />' +
           '<input id="inpPass" type="password" class="inp" placeholder="In-Game AuthMe Password" />' +
           '<div style="font-size:11px; color:#94a3b8; margin-bottom:12px;">' +
-            '<i class="fa-solid fa-lock"></i> Payment ke baad asli Bank UTR verify hone par hi coins milenge.' +
+            '<i class="fa-solid fa-lock"></i> Payment ke baad asli Bank UTR / TxID verify hone par hi coins milenge.' +
           '</div>' +
           '<button type="button" id="payStartBtn" class="primary-btn" onclick="startCheckout()">' +
             '<i class="fa-solid fa-qrcode"></i> Proceed to Pay — ' + fmtPrice(selectedPlan.inr) +
@@ -213,7 +213,21 @@
       renderBuyView();
     }
 
+    // Check user internet vs server offline error cleanly
+    function handleNetworkOrServerError() {
+      if (!navigator.onLine) {
+        alert("Conection error:- please try again");
+      } else {
+        alert("Server canection error:- server off");
+      }
+    }
+
     function startCheckout() {
+      if (!navigator.onLine) {
+        alert("Conection error:- please try again");
+        return;
+      }
+
       var u = document.getElementById("inpUser").value.trim();
       var p = document.getElementById("inpPass").value.trim();
       if (!u || !p) {
@@ -225,7 +239,6 @@
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Connecting to Server...';
 
-      // Create real server session first (No offline bypass allowed)
       fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -238,7 +251,10 @@
           authme_password: p
         })
       })
-      .then(function(r) { return r.json(); })
+      .then(function(r) {
+        if (!r.ok) throw new Error("SERVER_ERR");
+        return r.json();
+      })
       .then(function(res) {
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-qrcode"></i> Proceed to Pay — ' + fmtPrice(selectedPlan.inr);
@@ -252,7 +268,7 @@
       .catch(function() {
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-qrcode"></i> Proceed to Pay — ' + fmtPrice(selectedPlan.inr);
-        alert("Server offline hai! Bina server connection ke payment start nahi ho sakti.");
+        handleNetworkOrServerError();
       });
     }
 
@@ -260,23 +276,35 @@
       if (timerInterval) clearInterval(timerInterval);
       activeSessionTok = data.session_token;
       var displayAmt = data.currency + " " + data.amount;
+      var isInr = (data.currency === "INR");
 
-      var qrImg = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=" + encodeURIComponent(data.upi_uri);
+      var payAreaHtml = "";
+      if (isInr) {
+        var qrImg = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=" + encodeURIComponent(data.upi_uri);
+        payAreaHtml =
+          '<div style="background:#fff; padding:10px; border-radius:14px; display:inline-block; margin-bottom:8px;">' +
+            '<img src="' + qrImg + '" alt="Dynamic UPI QR" style="width:195px; height:195px; display:block;" />' +
+          '</div>' +
+          '<div style="font-size:11px; color:#cbd5e1; margin-bottom:10px;">Scan with <b>PhonePe / GPay / Paytm</b> (Valid 5 Mins)</div>' +
+          '<div style="display:flex; gap:6px; margin-bottom:12px;">' +
+            '<a href="' + data.upi_uri + '" style="flex:1; background:#10b981; color:#052e16; text-decoration:none; padding:10px; border-radius:10px; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center;">' +
+              '<i class="fa-solid fa-mobile-screen-button"></i>&nbsp; Open UPI App' +
+            '</a>' +
+          '</div>';
+      } else {
+        payAreaHtml =
+          '<div style="background:#0b0f19; border:1px dashed #334155; border-radius:12px; padding:12px; margin-bottom:12px; font-size:12px; color:#cbd5e1;">' +
+            'International Checkout (' + data.currency + ')<br>' +
+            '<span style="color:#94a3b8; font-size:11px;">Pay exact ' + displayAmt + ' and enter your Transaction / Receipt ID below.</span>' +
+          '</div>';
+      }
 
-      var payAreaHtml =
-        '<div style="background:#fff; padding:10px; border-radius:14px; display:inline-block; margin-bottom:8px;">' +
-          '<img src="' + qrImg + '" alt="Dynamic UPI QR" style="width:195px; height:195px; display:block;" />' +
-        '</div>' +
-        '<div style="font-size:11px; color:#cbd5e1; margin-bottom:10px;">Scan with <b>PhonePe / GPay / Paytm</b> (Valid 5 Mins)</div>' +
-        '<div style="display:flex; gap:6px; margin-bottom:12px;">' +
-          '<a href="' + data.upi_uri + '" style="flex:1; background:#10b981; color:#052e16; text-decoration:none; padding:10px; border-radius:10px; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center;">' +
-            '<i class="fa-solid fa-mobile-screen-button"></i>&nbsp; Open UPI App' +
-          '</a>' +
-        '</div>';
+      var inputPlaceholder = isInr ? "Enter 12-Digit Bank UTR Number ONLY" : "Enter International Transaction / TxID";
+      var inputModeAttr    = isInr ? 'inputmode="numeric" maxlength="12"' : 'maxlength="40"';
 
       document.getElementById("modalContent").innerHTML =
         '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
-          '<span style="font-size:11px; color:#38bdf8; font-weight:700;"><i class="fa-solid fa-shield-halved"></i> SERVER VERIFIED QR</span>' +
+          '<span style="font-size:11px; color:#38bdf8; font-weight:700;"><i class="fa-solid fa-shield-halved"></i> SERVER VERIFIED CHECKOUT</span>' +
           '<span id="qrTimer" style="background:rgba(239,68,68,0.18); border:1px solid #ef4444; color:#f87171; padding:3px 9px; border-radius:99px; font-size:12px; font-weight:800;">05:00</span>' +
         '</div>' +
         '<div style="background:#0b0f19; border:1px solid #1e293b; border-radius:12px; padding:10px; margin-bottom:12px;">' +
@@ -284,18 +312,19 @@
           '<div style="font-size:25px; font-weight:800; color:#34d399; margin-top:2px;">' + displayAmt + '</div>' +
         '</div>' +
         '<div id="qrWrap">' + payAreaHtml + '</div>' +
-        '<input id="utrInp" type="text" inputmode="numeric" maxlength="12" class="inp" style="background:#0b0f19;" placeholder="Enter 12-Digit Bank UTR Number ONLY" />' +
-        '<button type="button" id="confirmOrderBtn" class="primary-btn" style="margin-bottom:8px;" onclick="submitOrder(\'' + data.order_ref + '\', \'' + playerUser + '\', \'' + displayAmt + '\')">' +
-          '<i class="fa-solid fa-lock"></i> Verify UTR on Server' +
+        '<input id="utrInp" type="text" ' + inputModeAttr + ' class="inp" style="background:#0b0f19;" placeholder="' + inputPlaceholder + '" />' +
+        '<button type="button" id="confirmOrderBtn" class="primary-btn" style="margin-bottom:8px;" onclick="submitOrder(\'' + data.order_ref + '\', \'' + playerUser + '\', \'' + displayAmt + '\', ' + isInr + ')">' +
+          '<i class="fa-solid fa-lock"></i> Verify Payment on Server' +
         '</button>' +
         '<button type="button" onclick="closeModal()" style="background:transparent; border:none; color:#94a3b8; font-size:13px; cursor:pointer;">Cancel</button>';
 
       document.getElementById("payModal").style.display = "flex";
 
-      // Block pasting non-12-digit strings directly in the UTR box
-      document.getElementById("utrInp").addEventListener("input", function() {
-        this.value = this.value.replace(/[^0-9]/g, "");
-      });
+      if (isInr) {
+        document.getElementById("utrInp").addEventListener("input", function() {
+          this.value = this.value.replace(/[^0-9]/g, "");
+        });
+      }
 
       var secondsLeft = data.expires_in || 300;
       timerInterval = setInterval(function() {
@@ -309,7 +338,7 @@
           clearInterval(timerInterval);
           var wrap = document.getElementById("qrWrap");
           if (wrap) {
-            wrap.innerHTML = '<div style="padding:18px; color:#f87171; border:1px solid #ef4444; border-radius:12px; margin-bottom:10px;"><b>QR Expired (5 Mins)!</b><br><span style="font-size:12px;">Naya QR generate karo.</span></div>';
+            wrap.innerHTML = '<div style="padding:18px; color:#f87171; border:1px solid #ef4444; border-radius:12px; margin-bottom:10px;"><b>Session Expired (5 Mins)!</b><br><span style="font-size:12px;">Naya checkout generate karo.</span></div>';
           }
           if (document.getElementById("utrInp")) document.getElementById("utrInp").style.display = "none";
           if (document.getElementById("confirmOrderBtn")) document.getElementById("confirmOrderBtn").style.display = "none";
@@ -322,18 +351,29 @@
       document.getElementById("payModal").style.display = "none";
     }
 
-    function submitOrder(ref, playerUser, amtStr) {
+    function submitOrder(ref, playerUser, amtStr, isInr) {
+      if (!navigator.onLine) {
+        alert("Conection error:- please try again");
+        return;
+      }
+
       var utr = document.getElementById("utrInp").value.trim();
 
-      // Strict frontend block against fake/copied values
-      if (!/^[0-9]{12}$/.test(utr) || /^(\d)\1{11}$/.test(utr) || utr === "123456789012") {
-        alert("Fake ya copied text allowed nahi hai! Payment ke baad ka asli 12-Digit Bank UTR number dalo.");
-        return;
+      if (isInr) {
+        if (!/^[0-9]{12}$/.test(utr) || /^(\d)\1{11}$/.test(utr) || utr === "123456789012") {
+          alert("Fake ya copied text allowed nahi hai! Payment ke baad ka asli 12-Digit Bank UTR number dalo.");
+          return;
+        }
+      } else {
+        if (!/^[A-Za-z0-9_-]{8,40}$/.test(utr) || utr.indexOf("CF") === 0) {
+          alert("Apne international payment ka valid Transaction ID dalo!");
+          return;
+        }
       }
 
       var btn = document.getElementById("confirmOrderBtn");
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying with Bank Server...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying with Server...';
 
       fetch(API_URL, {
         method: "POST",
@@ -344,10 +384,13 @@
           reference_id: utr
         })
       })
-      .then(function(r) { return r.json(); })
+      .then(function(r) {
+        if (!r.ok) throw new Error("SERVER_ERR");
+        return r.json();
+      })
       .then(function(res) {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-lock"></i> Verify UTR on Server';
+        btn.innerHTML = '<i class="fa-solid fa-lock"></i> Verify Payment on Server';
 
         if (res.status !== "success") {
           alert(res.message);
@@ -361,7 +404,7 @@
           username: playerUser,
           amount: amtStr,
           utr: utr,
-          status: res.verified ? "PAID & VERIFIED BY BANK" : "UNVERIFIED (Checking Bank App)",
+          status: res.verified ? "PAID & VERIFIED BY BANK" : "UNVERIFIED (Checking Payment)",
           verified: !!res.verified,
           time: new Date().toLocaleString()
         });
@@ -373,8 +416,8 @@
       })
       .catch(function() {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-lock"></i> Verify UTR on Server';
-        alert("Server verification fail ho gayi! Server check karo.");
+        btn.innerHTML = '<i class="fa-solid fa-lock"></i> Verify Payment on Server';
+        handleNetworkOrServerError();
       });
     }
 
@@ -387,7 +430,7 @@
           var badgeCol = o.verified ? "#34d399" : "#fbbf24";
           return '<div style="padding:10px 0; border-bottom:1px solid #1e293b; font-size:13px;">' +
             '<div style="display:flex; justify-content:space-between;"><b>' + o.plan + ' (' + o.ref + ')</b><b style="color:#34d399;">' + o.amount + '</b></div>' +
-            '<div style="font-size:11px; color:#94a3b8; margin-top:4px;">Player: ' + o.username + ' (' + o.edition + ') • UTR: ' + o.utr + '</div>' +
+            '<div style="font-size:11px; color:#94a3b8; margin-top:4px;">Player: ' + o.username + ' (' + o.edition + ') • Ref: ' + o.utr + '</div>' +
             '<div style="font-size:11px; font-weight:700; color:' + badgeCol + '; margin-top:2px;">' + o.status + ' • ' + o.time + '</div>' +
           '</div>';
         }).join("");
