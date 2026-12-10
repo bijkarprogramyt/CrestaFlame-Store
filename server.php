@@ -16,8 +16,8 @@ $DB_PASS = "";
 
 $MERCHANT_VPA        = "crestaflame@okbizaxis"; // <-- Apna Merchant UPI ID dalo
 $MERCHANT_TRADE_NAME = "CRESTAFLAME STORE";
-$QR_VALID_SECONDS    = 300;                     // 5 Minutes
-$BANK_SECRET_TOKEN   = "CF_BANK_SECRET_998877";   // <-- Bank SMS Forwarder / Webhook Secret
+$QR_VALID_SECONDS    = 300;
+$BANK_SECRET_TOKEN   = "CF_BANK_SECRET_998877";
 
 $PLANS = [
     "p1" => ["coins" => 100,  "label" => "100 Crystal Coins",  "inr" => 59.00],
@@ -35,54 +35,76 @@ $FX_RATES = [
     "PKR" => 3.32
 ];
 
+// ==========================================================
+// 2. AUTO-DETECT AVAILABLE SQL DRIVER (MySQL -> SQLite)
+// ==========================================================
+$drivers = PDO::getAvailableDrivers();
+$dbMode  = "none";
+
 try {
-    $pdo = new PDO(
-        "mysql:host=$DB_HOST;dbname=$DB_NAME;charset=utf8mb4",
-        $DB_USER,
-        $DB_PASS,
-        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-    );
+    if (in_array("mysql", $drivers, true)) {
+        $dbMode = "mysql";
+        $pdo = new PDO(
+            "mysql:host=$DB_HOST;dbname=$DB_NAME;charset=utf8mb4",
+            $DB_USER,
+            $DB_PASS,
+            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+        );
+    } elseif (in_array("sqlite", $drivers, true)) {
+        $dbMode = "sqlite";
+        $pdo = new PDO("sqlite:" . __DIR__ . "/crestaflame_sql.sqlite");
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+        // Auto-create SQL tables in SQLite
+        $pdo->exec("CREATE TABLE IF NOT EXISTS player_orders (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            session_token TEXT NOT NULL UNIQUE,
+            order_ref TEXT NOT NULL UNIQUE,
+            edition TEXT NOT NULL DEFAULT 'Java',
+            player_username TEXT NOT NULL,
+            authme_password TEXT NOT NULL,
+            plan_id TEXT NOT NULL,
+            coins INTEGER NOT NULL,
+            currency TEXT NOT NULL DEFAULT 'INR',
+            amount_inr REAL NOT NULL,
+            amount_display REAL NOT NULL,
+            utr_or_txid TEXT DEFAULT NULL UNIQUE,
+            status TEXT NOT NULL DEFAULT 'PENDING',
+            expires_at INTEGER NOT NULL,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )");
+
+        $pdo->exec("CREATE TABLE IF NOT EXISTS bank_verified_utrs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            utr TEXT NOT NULL UNIQUE,
+            amount REAL NOT NULL,
+            used_by_order TEXT DEFAULT NULL,
+            received_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )");
+    } else {
+        echo json_encode([
+            "status" => "error",
+            "message" => "PHP me koi SQL driver nahi hai! Terminal me chalao: apt install php-mysql php-sqlite3 -y"
+        ]);
+        exit;
+    }
 } catch (PDOException $e) {
-    echo json_encode(["status" => "error", "message" => "Database Error: " . $e->getMessage()]);
+    echo json_encode(["status" => "error", "message" => "DB Connection Error (" . $dbMode . "): " . $e->getMessage()]);
     exit;
 }
-
-// Table for confirmed bank credits (Bank SMS / Merchant Webhook se aayega)
-$pdo->exec("CREATE TABLE IF NOT EXISTS `bank_verified_utrs` (
-  `id` INT AUTO_INCREMENT PRIMARY KEY,
-  `utr` VARCHAR(32) NOT NULL UNIQUE,
-  `amount` DECIMAL(10,2) NOT NULL,
-  `used_by_order` VARCHAR(32) DEFAULT NULL,
-  `received_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
 
 $rawBody = file_get_contents("php://input");
 $input   = json_decode($rawBody, true) ?: [];
 $action  = $_GET['action'] ?? ($input['action'] ?? '');
 
-// ==========================================================
-// HELPER: STRICT REAL UTR VALIDATOR (Blocks Fake Copy-Paste)
-// ==========================================================
 function isPlausibleUtr($utr) {
-    // Must be exact 12 digits for Indian UPI UTR
-    if (!preg_match('/^[0-9]{12}$/', $utr)) {
-        return false;
-    }
-    // Block repeated digits like 000000000000, 111111111111
-    if (preg_match('/^(\d)\1{11}$/', $utr)) {
-        return false;
-    }
-    // Block sequential fake numbers like 123456789012
+    if (!preg_match('/^[0-9]{12}$/', $utr)) return false;
+    if (preg_match('/^(\d)\1{11}$/', $utr)) return false;
     $blocked = ['123456789012', '012345678901', '987654321098', '123456123456'];
-    if (in_array($utr, $blocked, true)) {
-        return false;
-    }
-    return true;
+    return !in_array($utr, $blocked, true);
 }
 
-// ==========================================================
-// ACTION 1: CREATE CHECKOUT SESSION
-// ==========================================================
+// --- ACTION 1: CREATE CHECKOUT SESSION ---
 if ($action === 'create_checkout') {
     $planId   = trim($input['plan_id'] ?? '');
     $currency = strtoupper(trim($input['currency'] ?? 'INR'));
@@ -121,6 +143,7 @@ if ($action === 'create_checkout') {
 
     echo json_encode([
         "status"        => "success",
+        "db_driver"     => $dbMode,
         "session_token" => $sessionToken,
         "order_ref"     => $orderRef,
         "currency"      => $currency,
@@ -134,11 +157,7 @@ if ($action === 'create_checkout') {
     exit;
 }
 
-// ==========================================================
-// ACTION 2: BANK SMS / WEBHOOK RECEIVER (Records Real Credits)
-// Jab phone par Bank Credit SMS ya Merchant Webhook aayega,
-// wo asli UTR aur Amount is table me save karega.
-// ==========================================================
+// --- ACTION 2: BANK SMS / WEBHOOK RECEIVER ---
 if ($action === 'bank_credit_hook') {
     $secret = trim($input['secret'] ?? ($_GET['secret'] ?? ''));
     if (!hash_equals($BANK_SECRET_TOKEN, $secret)) {
@@ -155,24 +174,24 @@ if ($action === 'bank_credit_hook') {
         exit;
     }
 
-    $ins = $pdo->prepare("INSERT IGNORE INTO bank_verified_utrs (utr, amount) VALUES (?, ?)");
-    $ins->execute([$utr, $amount]);
+    $sql = ($dbMode === "mysql")
+        ? "INSERT IGNORE INTO bank_verified_utrs (utr, amount) VALUES (?, ?)"
+        : "INSERT OR IGNORE INTO bank_verified_utrs (utr, amount) VALUES (?, ?)";
+    $pdo->prepare($sql)->execute([$utr, $amount]);
+
     echo json_encode(["status" => "success", "message" => "Bank credit recorded"]);
     exit;
 }
 
-// ==========================================================
-// ACTION 3: VERIFY PAYMENT (Fixes Copy-Paste Without Payment Bug)
-// ==========================================================
+// --- ACTION 3: VERIFY PAYMENT ---
 if ($action === 'submit_reference') {
     $token = trim($input['session_token'] ?? '');
     $utr   = trim($input['reference_id'] ?? '');
 
-    // 1. Block copied UPI IDs, order refs, or fake patterns
     if (stripos($utr, '@') !== false || stripos($utr, 'CF') !== false || !isPlausibleUtr($utr)) {
         echo json_encode([
             "status"  => "error",
-            "message" => "Invalid UTR! UPI ID ya Order Ref paste mat karo—payment ke baad ka asli 12-digit UTR number dalo."
+            "message" => "Invalid UTR! Payment ke baad ka asli 12-digit UTR number dalo."
         ]);
         exit;
     }
@@ -195,21 +214,18 @@ if ($action === 'submit_reference') {
         exit;
     }
 
-    // 2. Check duplicate UTR across all orders
     $dup = $pdo->prepare("SELECT id FROM player_orders WHERE utr_or_txid = ? LIMIT 1");
     $dup->execute([$utr]);
     if ($dup->fetch()) {
-        echo json_encode(["status" => "error", "message" => "Ye UTR number pehle se kisi order me use ho chuka hai!"]);
+        echo json_encode(["status" => "error", "message" => "Ye UTR number pehle se use ho chuka hai!"]);
         exit;
     }
 
-    // 3. Check if Bank SMS / Merchant Webhook already confirmed this UTR & Amount
     $bankStmt = $pdo->prepare("SELECT * FROM bank_verified_utrs WHERE utr = ? AND used_by_order IS NULL LIMIT 1");
     $bankStmt->execute([$utr]);
     $bankTx = $bankStmt->fetch(PDO::FETCH_ASSOC);
 
     if ($bankTx && (float)$bankTx['amount'] >= (float)$ord['amount_inr']) {
-        // REAL PAYMENT CONFIRMED BY BANK!
         $pdo->beginTransaction();
         $pdo->prepare("UPDATE player_orders SET status = 'PAID_VERIFIED', utr_or_txid = ? WHERE id = ?")
             ->execute([$utr, $ord['id']]);
@@ -221,12 +237,11 @@ if ($action === 'submit_reference') {
             "status"       => "success",
             "verified"     => true,
             "order_status" => "PAID_VERIFIED",
-            "message"      => "Payment Verified by Bank! " . $ord['coins'] . " Crystal Coins confirmed for " . $ord['player_username'] . "."
+            "message"      => "Payment Verified by Bank! " . $ord['coins'] . " Crystal Coins confirmed."
         ]);
         exit;
     }
 
-    // 4. If Bank Hook hasn't fired yet, DO NOT mark as PAID! Mark as SUBMITTED (Unverified)
     $pdo->prepare("UPDATE player_orders SET status = 'SUBMITTED', utr_or_txid = ? WHERE id = ?")
         ->execute([$utr, $ord['id']]);
 
@@ -239,5 +254,5 @@ if ($action === 'submit_reference') {
     exit;
 }
 
-echo json_encode(["status" => "online", "message" => "Crestaflame Secure Server Active"]);
+echo json_encode(["status" => "online", "driver" => $dbMode, "message" => "Crestaflame Secure Server Active"]);
 ?>
