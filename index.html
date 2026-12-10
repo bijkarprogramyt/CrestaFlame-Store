@@ -8,201 +8,88 @@
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body {
-      margin: 0;
-      padding: 14px;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      background: #0b0f19;
-      color: #f8fafc;
+      margin: 0; padding: 14px; min-height: 100vh;
+      display: flex; justify-content: center; align-items: flex-start;
+      background: #0b0f19; color: #f8fafc;
     }
     .app-card {
-      width: 100%;
-      max-width: 480px;
-      background: #131927;
-      border: 1px solid #242f47;
-      border-radius: 18px;
-      padding: 18px;
-      margin-top: 8px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      width: 100%; max-width: 480px; background: #131927;
+      border: 1px solid #242f47; border-radius: 18px; padding: 18px;
+      margin-top: 8px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
     .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 14px;
-      border-bottom: 1px solid #242f47;
-      margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 14px; border-bottom: 1px solid #242f47; margin-bottom: 14px;
     }
     .logo-box {
-      width: 42px;
-      height: 42px;
-      background: #6366f1;
-      border-radius: 12px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 19px;
-      color: #fff;
+      width: 42px; height: 42px; background: #6366f1; border-radius: 12px;
+      display: flex; justify-content: center; align-items: center; font-size: 19px; color: #fff;
     }
-    .nav-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
+    .nav-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
     .nav-btn {
-      padding: 10px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      border: 1px solid #242f47;
-      background: #0b0f19;
-      color: #94a3b8;
-      transition: 0.2s;
+      padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      cursor: pointer; border: 1px solid #242f47; background: #0b0f19; color: #94a3b8;
     }
-    .nav-btn.active {
-      border-color: #6366f1;
-      background: #6366f1;
-      color: #ffffff;
-    }
+    .nav-btn.active { border-color: #6366f1; background: #6366f1; color: #ffffff; }
     .section-box {
-      background: #0b0f19;
-      border: 1px solid #242f47;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
+      background: #0b0f19; border: 1px solid #242f47; border-radius: 14px;
+      padding: 14px; margin-bottom: 12px;
     }
     .section-title {
-      font-size: 11px;
-      color: #94a3b8;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      margin-bottom: 10px;
-      text-transform: uppercase;
+      font-size: 11px; color: #94a3b8; font-weight: 700; letter-spacing: 0.4px;
+      margin-bottom: 10px; text-transform: uppercase;
     }
-    .curr-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .curr-row { display: flex; flex-wrap: wrap; gap: 6px; }
     .curr-chip {
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      border: 1px solid #1e293b;
-      background: #131927;
-      color: #94a3b8;
+      padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      cursor: pointer; border: 1px solid #1e293b; background: #131927; color: #94a3b8;
     }
-    .curr-chip.active {
-      border-color: #38bdf8;
-      background: rgba(56, 189, 248, 0.16);
-      color: #38bdf8;
-    }
-    .plan-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
+    .curr-chip.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+    .plan-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .plan-card {
-      padding: 12px 10px;
-      border-radius: 12px;
-      text-align: center;
-      cursor: pointer;
-      border: 1px solid #1e293b;
-      background: #131927;
-      transition: 0.15s;
+      padding: 12px 10px; border-radius: 12px; text-align: center; cursor: pointer;
+      border: 1px solid #1e293b; background: #131927;
     }
-    .plan-card.selected {
-      border-color: #6366f1;
-      background: rgba(99, 102, 241, 0.18);
-    }
-    .ed-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .plan-card.selected { border-color: #6366f1; background: rgba(99, 102, 241, 0.18); }
+    .ed-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     .ed-btn {
-      padding: 10px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      border: 1px solid #242f47;
-      background: #131927;
-      color: #94a3b8;
+      padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      cursor: pointer; border: 1px solid #242f47; background: #131927; color: #94a3b8;
     }
-    .ed-btn.active {
-      border-color: #10b981;
-      background: rgba(16, 185, 129, 0.16);
-      color: #34d399;
-    }
+    .ed-btn.active { border-color: #10b981; background: rgba(16, 185, 129, 0.16); color: #34d399; }
     .inp {
-      width: 100%;
-      padding: 11px 12px;
-      margin-bottom: 10px;
-      background: #131927;
-      border: 1px solid #242f47;
-      border-radius: 10px;
-      color: #ffffff;
-      font-size: 13px;
-      outline: none;
+      width: 100%; padding: 11px 12px; margin-bottom: 10px; background: #131927;
+      border: 1px solid #242f47; border-radius: 10px; color: #ffffff; font-size: 13px; outline: none;
     }
     .inp:focus { border-color: #6366f1; }
     .primary-btn {
-      width: 100%;
-      background: #6366f1;
-      color: #ffffff;
-      border: none;
-      padding: 13px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
+      width: 100%; background: #6366f1; color: #ffffff; border: none; padding: 13px;
+      border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer;
     }
-    .primary-btn:hover { background: #4f46e5; }
+    .primary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .modal-bg {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.88);
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
-      z-index: 99;
-      overflow-y: auto;
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88);
+      justify-content: center; align-items: center; padding: 16px; z-index: 99; overflow-y: auto;
     }
     .modal-card {
-      width: 100%;
-      max-width: 380px;
-      background: #131927;
-      border: 1px solid #242f47;
-      border-radius: 18px;
-      padding: 20px;
-      text-align: center;
+      width: 100%; max-width: 380px; background: #131927; border: 1px solid #242f47;
+      border-radius: 18px; padding: 20px; text-align: center;
     }
   </style>
 </head>
 <body>
 
   <div class="app-card">
-    <!-- Header -->
     <div class="header">
       <div style="display:flex; align-items:center; gap:10px;">
         <div class="logo-box"><i class="fa-solid fa-fire-flame-curved"></i></div>
         <div>
           <div style="font-size:16px; font-weight:800; color:#fff;">CRESTAFLAME STORE</div>
-          <div style="font-size:11px; color:#34d399;"><i class="fa-solid fa-shield-halved"></i> Official Crystal Coins Checkout</div>
+          <div style="font-size:11px; color:#34d399;"><i class="fa-solid fa-shield-halved"></i> Server-Verified Checkout</div>
         </div>
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
     <div class="nav-grid">
       <button id="tabBuy" class="nav-btn active" onclick="switchTab('buy')">
         <i class="fa-solid fa-gem"></i> Buy Crystal Coins
@@ -212,21 +99,18 @@
       </button>
     </div>
 
-    <!-- Dynamic Body -->
     <div id="mainContent"></div>
   </div>
 
-  <!-- Payment Modal -->
   <div id="payModal" class="modal-bg">
     <div id="modalContent" class="modal-card"></div>
   </div>
 
   <script>
     // ========================================================
-    // STORE CONFIG (Yahan apni Merchant UPI ID dalo)
+    // SERVER API URL (Apna live HTTPS server.php URL dalo)
     // ========================================================
-    var MERCHANT_VPA  = "crestaflame@okbizaxis"; // Apna Merchant UPI ID dalo
-    var MERCHANT_NAME = "Crestaflame Store";
+    var API_URL = "http://127.0.0.1:8000/server.php";
 
     var CURRENCIES = [
       { code: "INR", symbol: "₹", rate: 1.00 },
@@ -244,11 +128,12 @@
       { id: "p5", coins: 2500, label: "2500 Crystal Coins", bonus: "+400 Bonus Coins", inr: 699 }
     ];
 
-    var selectedCurr    = CURRENCIES[0];
-    var selectedPlan    = PLANS[0];
-    var selectedEdition = "Java";
-    var timerInterval   = null;
-    var orders          = [];
+    var selectedCurr     = CURRENCIES[0];
+    var selectedPlan     = PLANS[0];
+    var selectedEdition  = "Java";
+    var timerInterval    = null;
+    var activeSessionTok = "";
+    var orders           = [];
 
     try { orders = JSON.parse(localStorage.getItem("cf_store_orders") || "[]"); } catch (e) {}
 
@@ -282,19 +167,16 @@
       var userPlaceholder = selectedEdition === "Bedrock" ? "Bedrock Username (e.g. .PlayerName)" : "Java In-Game Username";
 
       document.getElementById("mainContent").innerHTML =
-        // Region / Currency
         '<div class="section-box">' +
           '<div class="section-title"><i class="fa-solid fa-globe"></i> Select Region / Currency</div>' +
           '<div class="curr-row">' + currChips + '</div>' +
         '</div>' +
 
-        // Step 1: Coins Plan
         '<div class="section-box">' +
           '<div class="section-title"><i class="fa-solid fa-coins" style="color:#38bdf8;"></i> Step 1: Select Crystal Coins</div>' +
           '<div class="plan-grid">' + planCards + '</div>' +
         '</div>' +
 
-        // Step 2: Player Details
         '<div class="section-box" style="margin-bottom:0;">' +
           '<div class="section-title"><i class="fa-solid fa-gamepad" style="color:#818cf8;"></i> Step 2: Player Account Details</div>' +
           '<div class="ed-grid">' +
@@ -308,9 +190,9 @@
           '<input id="inpUser" type="text" class="inp" placeholder="' + userPlaceholder + '" />' +
           '<input id="inpPass" type="password" class="inp" placeholder="In-Game AuthMe Password" />' +
           '<div style="font-size:11px; color:#94a3b8; margin-bottom:12px;">' +
-            '<i class="fa-solid fa-lock"></i> Payment ke baad owner aapka AuthMe account verify karke coins add karega.' +
+            '<i class="fa-solid fa-lock"></i> Payment ke baad asli Bank UTR verify hone par hi coins milenge.' +
           '</div>' +
-          '<button type="button" class="primary-btn" onclick="startCheckout()">' +
+          '<button type="button" id="payStartBtn" class="primary-btn" onclick="startCheckout()">' +
             '<i class="fa-solid fa-qrcode"></i> Proceed to Pay — ' + fmtPrice(selectedPlan.inr) +
           '</button>' +
         '</div>';
@@ -339,56 +221,83 @@
         return;
       }
 
+      var btn = document.getElementById("payStartBtn");
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Connecting to Server...';
+
+      // Create real server session first (No offline bypass allowed)
+      fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "create_checkout",
+          plan_id: selectedPlan.id,
+          currency: selectedCurr.code,
+          edition: selectedEdition,
+          username: u,
+          authme_password: p
+        })
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-qrcode"></i> Proceed to Pay — ' + fmtPrice(selectedPlan.inr);
+
+        if (res.status !== "success") {
+          alert(res.message);
+          return;
+        }
+        openSecureModal(res, u);
+      })
+      .catch(function() {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-qrcode"></i> Proceed to Pay — ' + fmtPrice(selectedPlan.inr);
+        alert("Server offline hai! Bina server connection ke payment start nahi ho sakti.");
+      });
+    }
+
+    function openSecureModal(data, playerUser) {
       if (timerInterval) clearInterval(timerInterval);
+      activeSessionTok = data.session_token;
+      var displayAmt = data.currency + " " + data.amount;
 
-      var orderRef = "CF" + Math.floor(100000 + Math.random() * 900000);
-      var displayAmt = fmtPrice(selectedPlan.inr);
-      var payAreaHtml = "";
+      var qrImg = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=" + encodeURIComponent(data.upi_uri);
 
-      if (selectedCurr.code === "INR") {
-        var upiUri = "upi://pay?pa=" + encodeURIComponent(MERCHANT_VPA) +
-                     "&pn=" + encodeURIComponent(MERCHANT_NAME) +
-                     "&am=" + Number(selectedPlan.inr).toFixed(2) +
-                     "&cu=INR&tr=" + encodeURIComponent(orderRef);
-        var qrImg = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=" + encodeURIComponent(upiUri);
-
-        payAreaHtml =
-          '<div style="background:#fff; padding:10px; border-radius:14px; display:inline-block; margin-bottom:8px;">' +
-            '<img src="' + qrImg + '" alt="Dynamic UPI QR" style="width:195px; height:195px; display:block;" />' +
-          '</div>' +
-          '<div style="font-size:11px; color:#cbd5e1; margin-bottom:10px;">Scan with <b>PhonePe / GPay / Paytm</b> (Valid 5 Mins)</div>' +
-          '<div style="display:flex; gap:6px; margin-bottom:12px;">' +
-            '<button type="button" id="copyBtn" onclick="copyVpa()" style="flex:1; background:#1e293b; color:#38bdf8; border:1px solid #334155; padding:9px; border-radius:10px; font-size:12px; font-weight:700; cursor:pointer;">Copy UPI ID</button>' +
-            '<a href="' + upiUri + '" style="flex:1; background:#10b981; color:#052e16; text-decoration:none; padding:9px; border-radius:10px; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center;">Open UPI App</a>' +
-          '</div>';
-      } else {
-        payAreaHtml =
-          '<div style="background:#0b0f19; border:1px dashed #334155; border-radius:12px; padding:12px; margin-bottom:12px; font-size:12px; color:#cbd5e1;">' +
-            'International Payment (' + selectedCurr.code + ')<br>' +
-            '<span style="color:#94a3b8; font-size:11px;">Pay exact ' + displayAmt + ' and submit your Transaction ID below.</span>' +
-          '</div>';
-      }
+      var payAreaHtml =
+        '<div style="background:#fff; padding:10px; border-radius:14px; display:inline-block; margin-bottom:8px;">' +
+          '<img src="' + qrImg + '" alt="Dynamic UPI QR" style="width:195px; height:195px; display:block;" />' +
+        '</div>' +
+        '<div style="font-size:11px; color:#cbd5e1; margin-bottom:10px;">Scan with <b>PhonePe / GPay / Paytm</b> (Valid 5 Mins)</div>' +
+        '<div style="display:flex; gap:6px; margin-bottom:12px;">' +
+          '<a href="' + data.upi_uri + '" style="flex:1; background:#10b981; color:#052e16; text-decoration:none; padding:10px; border-radius:10px; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center;">' +
+            '<i class="fa-solid fa-mobile-screen-button"></i>&nbsp; Open UPI App' +
+          '</a>' +
+        '</div>';
 
       document.getElementById("modalContent").innerHTML =
         '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
-          '<span style="font-size:11px; color:#38bdf8; font-weight:700;"><i class="fa-solid fa-shield-halved"></i> SECURE CHECKOUT</span>' +
+          '<span style="font-size:11px; color:#38bdf8; font-weight:700;"><i class="fa-solid fa-shield-halved"></i> SERVER VERIFIED QR</span>' +
           '<span id="qrTimer" style="background:rgba(239,68,68,0.18); border:1px solid #ef4444; color:#f87171; padding:3px 9px; border-radius:99px; font-size:12px; font-weight:800;">05:00</span>' +
         '</div>' +
         '<div style="background:#0b0f19; border:1px solid #1e293b; border-radius:12px; padding:10px; margin-bottom:12px;">' +
-          '<div style="font-size:12px; color:#94a3b8;">' + selectedPlan.label + ' • Ref: <b>' + orderRef + '</b></div>' +
+          '<div style="font-size:12px; color:#94a3b8;">' + data.plan_label + ' • Ref: <b>' + data.order_ref + '</b></div>' +
           '<div style="font-size:25px; font-weight:800; color:#34d399; margin-top:2px;">' + displayAmt + '</div>' +
         '</div>' +
         '<div id="qrWrap">' + payAreaHtml + '</div>' +
-        '<input id="utrInp" type="text" class="inp" style="background:#0b0f19;" placeholder="Enter 12-Digit UTR / Transaction ID" />' +
-        '<button type="button" id="confirmOrderBtn" class="primary-btn" style="margin-bottom:8px;" onclick="submitOrder(\'' + orderRef + '\', \'' + u + '\', \'' + displayAmt + '\')">' +
-          '<i class="fa-solid fa-check-circle"></i> Submit Order & UTR' +
+        '<input id="utrInp" type="text" inputmode="numeric" maxlength="12" class="inp" style="background:#0b0f19;" placeholder="Enter 12-Digit Bank UTR Number ONLY" />' +
+        '<button type="button" id="confirmOrderBtn" class="primary-btn" style="margin-bottom:8px;" onclick="submitOrder(\'' + data.order_ref + '\', \'' + playerUser + '\', \'' + displayAmt + '\')">' +
+          '<i class="fa-solid fa-lock"></i> Verify UTR on Server' +
         '</button>' +
         '<button type="button" onclick="closeModal()" style="background:transparent; border:none; color:#94a3b8; font-size:13px; cursor:pointer;">Cancel</button>';
 
       document.getElementById("payModal").style.display = "flex";
 
-      // 5-Minute Live Timer
-      var secondsLeft = 300;
+      // Block pasting non-12-digit strings directly in the UTR box
+      document.getElementById("utrInp").addEventListener("input", function() {
+        this.value = this.value.replace(/[^0-9]/g, "");
+      });
+
+      var secondsLeft = data.expires_in || 300;
       timerInterval = setInterval(function() {
         secondsLeft--;
         var m = Math.floor(secondsLeft / 60);
@@ -408,13 +317,6 @@
       }, 1000);
     }
 
-    function copyVpa() {
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(MERCHANT_VPA);
-        document.getElementById("copyBtn").textContent = "UPI Copied!";
-      }
-    }
-
     function closeModal() {
       if (timerInterval) clearInterval(timerInterval);
       document.getElementById("payModal").style.display = "none";
@@ -422,38 +324,71 @@
 
     function submitOrder(ref, playerUser, amtStr) {
       var utr = document.getElementById("utrInp").value.trim();
-      if (utr.length < 6) {
-        alert("Payment ke baad valid UTR / Transaction ID dalo!");
+
+      // Strict frontend block against fake/copied values
+      if (!/^[0-9]{12}$/.test(utr) || /^(\d)\1{11}$/.test(utr) || utr === "123456789012") {
+        alert("Fake ya copied text allowed nahi hai! Payment ke baad ka asli 12-Digit Bank UTR number dalo.");
         return;
       }
 
-      orders.unshift({
-        ref: ref,
-        plan: selectedPlan.label,
-        edition: selectedEdition,
-        username: playerUser,
-        amount: amtStr,
-        utr: utr,
-        status: "Submitted (Verifying Payment)",
-        time: new Date().toLocaleString()
-      });
-      try { localStorage.setItem("cf_store_orders", JSON.stringify(orders)); } catch (e) {}
+      var btn = document.getElementById("confirmOrderBtn");
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying with Bank Server...';
 
-      closeModal();
-      alert("Order Submit ho gaya! Owner UTR verify karke " + selectedPlan.coins + " Crystal Coins add kar dega.");
-      switchTab("history");
+      fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "submit_reference",
+          session_token: activeSessionTok,
+          reference_id: utr
+        })
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-lock"></i> Verify UTR on Server';
+
+        if (res.status !== "success") {
+          alert(res.message);
+          return;
+        }
+
+        orders.unshift({
+          ref: ref,
+          plan: selectedPlan.label,
+          edition: selectedEdition,
+          username: playerUser,
+          amount: amtStr,
+          utr: utr,
+          status: res.verified ? "PAID & VERIFIED BY BANK" : "UNVERIFIED (Checking Bank App)",
+          verified: !!res.verified,
+          time: new Date().toLocaleString()
+        });
+        try { localStorage.setItem("cf_store_orders", JSON.stringify(orders)); } catch (e) {}
+
+        closeModal();
+        alert(res.message);
+        switchTab("history");
+      })
+      .catch(function() {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-lock"></i> Verify UTR on Server';
+        alert("Server verification fail ho gayi! Server check karo.");
+      });
     }
 
     function renderHistoryView() {
       var listHtml = "";
       if (orders.length === 0) {
-        listHtml = '<p style="font-size:13px; color:#64748b; margin:0;">Abhi tak koi order submit nahi hua hai.</p>';
+        listHtml = '<p style="font-size:13px; color:#64748b; margin:0;">Abhi tak koi order nahi hai.</p>';
       } else {
         listHtml = orders.map(function(o) {
+          var badgeCol = o.verified ? "#34d399" : "#fbbf24";
           return '<div style="padding:10px 0; border-bottom:1px solid #1e293b; font-size:13px;">' +
             '<div style="display:flex; justify-content:space-between;"><b>' + o.plan + ' (' + o.ref + ')</b><b style="color:#34d399;">' + o.amount + '</b></div>' +
             '<div style="font-size:11px; color:#94a3b8; margin-top:4px;">Player: ' + o.username + ' (' + o.edition + ') • UTR: ' + o.utr + '</div>' +
-            '<div style="font-size:11px; color:#fbbf24; margin-top:2px;">' + o.status + ' • ' + o.time + '</div>' +
+            '<div style="font-size:11px; font-weight:700; color:' + badgeCol + '; margin-top:2px;">' + o.status + ' • ' + o.time + '</div>' +
           '</div>';
         }).join("");
       }
@@ -465,7 +400,6 @@
         '</div>';
     }
 
-    // Initialize UI immediately
     renderBuyView();
   </script>
 </body>
