@@ -75,7 +75,6 @@
       width: 100%; max-width: 380px; background: #131927; border: 1px solid #242f47;
       border-radius: 18px; padding: 20px; text-align: center;
     }
-    /* Custom Professional Inline Banner */
     .notice-banner {
       display: none; padding: 10px 12px; border-radius: 10px; font-size: 12px;
       font-weight: 600; margin-bottom: 12px; text-align: left; align-items: flex-start; gap: 8px;
@@ -104,12 +103,11 @@
       </div>
     </div>
 
-    <!-- Custom Main Notice Banner (Replaces Browser Alert) -->
     <div id="mainNotice" class="notice-banner"></div>
 
     <div class="nav-grid">
       <button id="tabBuy" class="nav-btn active" onclick="switchTab('buy')">
-        <i class="fa-solid fa-gem"></i> Buy Crystal Coins
+        <i class="fa-solid fa-coins"></i> Buy Crystal Coins
       </button>
       <button id="tabHistory" class="nav-btn" onclick="switchTab('history')">
         <i class="fa-solid fa-receipt"></i> My Orders
@@ -135,11 +133,11 @@
     ];
 
     var PLANS = [
-      { id: "p1", coins: 100,  label: "100 Crystal Coins",  bonus: "Starter Pack",     inr: 59  },
-      { id: "p2", coins: 250,  label: "250 Crystal Coins",  bonus: "+25 Bonus Coins",  inr: 99  },
-      { id: "p3", coins: 500,  label: "500 Crystal Coins",  bonus: "+60 Bonus Coins",  inr: 179 },
-      { id: "p4", coins: 1200, label: "1200 Crystal Coins", bonus: "+150 Bonus Coins", inr: 359 },
-      { id: "p5", coins: 2500, label: "2500 Crystal Coins", bonus: "+400 Bonus Coins", inr: 699 }
+      { id: "p1", coins: 1,  label: "1 Crystal Coin",   tag: "Single Pack", inr: 59  },
+      { id: "p2", coins: 2,  label: "2 Crystal Coins",  tag: "Duo Pack",    inr: 99  },
+      { id: "p3", coins: 4,  label: "4 Crystal Coins",  tag: "Squad Pack",  inr: 179 },
+      { id: "p4", coins: 8,  label: "8 Crystal Coins",  tag: "Pro Pack",    inr: 359 },
+      { id: "p5", coins: 17, label: "17 Crystal Coins", tag: "Best Value",  inr: 699 }
     ];
 
     var selectedCurr     = CURRENCIES[0];
@@ -185,9 +183,10 @@
 
       var planCards = PLANS.map(function(p) {
         var cls = (selectedPlan.id === p.id) ? "plan-card selected" : "plan-card";
+        var coinWord = p.coins === 1 ? "Coin" : "Coins";
         return '<div class="' + cls + '" onclick="selectPlan(\'' + p.id + '\')">' +
-          '<div style="font-size:13px; font-weight:700; color:#fff;">' + p.coins + ' Coins</div>' +
-          '<div style="font-size:10px; color:#94a3b8; margin:3px 0 6px 0;">' + p.bonus + '</div>' +
+          '<div style="font-size:14px; font-weight:800; color:#fff;"><i class="fa-solid fa-coins" style="color:#fbbf24;"></i> ' + p.coins + ' ' + coinWord + '</div>' +
+          '<div style="font-size:10px; color:#94a3b8; margin:3px 0 6px 0;">' + p.tag + '</div>' +
           '<div style="font-size:15px; font-weight:800; color:#34d399;">' + fmtPrice(p.inr) + '</div>' +
         '</div>';
       }).join("");
@@ -201,7 +200,7 @@
         '</div>' +
 
         '<div class="section-box">' +
-          '<div class="section-title"><i class="fa-solid fa-coins" style="color:#38bdf8;"></i> Step 1: Select Crystal Coins</div>' +
+          '<div class="section-title"><i class="fa-solid fa-coins" style="color:#fbbf24;"></i> Step 1: Select Crystal Coins</div>' +
           '<div class="plan-grid">' + planCards + '</div>' +
         '</div>' +
 
@@ -218,7 +217,7 @@
           '<input id="inpUser" type="text" class="inp" placeholder="' + userPlaceholder + '" />' +
           '<input id="inpPass" type="password" class="inp" placeholder="In-Game AuthMe Password" />' +
           '<div style="font-size:11px; color:#94a3b8; margin-bottom:12px;">' +
-            '<i class="fa-solid fa-lock"></i> Coins are credited automatically once your payment UTR/TxID is verified.' +
+            '<i class="fa-solid fa-lock"></i> Coins are credited once your payment UTR / TxID is verified.' +
           '</div>' +
           '<button type="button" id="payStartBtn" class="primary-btn" onclick="startCheckout()">' +
             '<i class="fa-solid fa-shield-halved"></i> Proceed to Pay — ' + fmtPrice(selectedPlan.inr) +
@@ -333,7 +332,6 @@
           '<span id="qrTimer" style="background:rgba(239,68,68,0.18); border:1px solid #ef4444; color:#f87171; padding:3px 9px; border-radius:99px; font-size:12px; font-weight:800;">05:00</span>' +
         '</div>' +
 
-        '<!-- Custom Modal Inline Notice -->' +
         '<div id="modalNotice" class="notice-banner"></div>' +
 
         '<div style="background:#0b0f19; border:1px solid #1e293b; border-radius:12px; padding:10px; margin-bottom:12px;">' +
@@ -397,7 +395,7 @@
         }
       } else {
         if (!/^[A-Za-z0-9_-]{8,40}$/.test(utr) || utr.indexOf("CF") === 0) {
-          showNotice("modalNotice", "error", "Invalid Transaction ID. Please enter a valid payment reference.");
+          showNotice("modalNotice", "error", "Invalid Transaction ID. Please enter a valid reference from your payment receipt.");
           return;
         }
       }
